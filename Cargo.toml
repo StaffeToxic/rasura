@@ -1,0 +1,8 @@
+[package]
+name = "rasura"
+version = "0.1.0"
+edition = "2024"
+description = "Recupera dígitos ilegíveis de chaves de acesso de NF-e e linhas digitáveis de boletos"
+license = "MIT"
+
+[dependencies]
