@@ -1,4 +1,5 @@
 use rasura::boleto::{self, Boleto};
+use rasura::conta::{self, Conta};
 use rasura::date;
 use rasura::nfe::{self, Nfe};
 use rasura::solver::{Format, Solver};
@@ -226,4 +227,59 @@ fn bad_input_is_rejected() {
     assert!(t.pin(1, "73", "x").is_ok());
     assert_eq!(boleto::parse_value("1,00").as_deref(), Some("0000000100"));
     assert_eq!(boleto::parse_value("1,5"), None);
+}
+
+/// Check digit of a bill, written from the rules and sharing no code with the solver.
+fn bill_dv(digits: &[u32], mod_11: bool) -> u32 {
+    if mod_11 {
+        return match mod11(digits) {
+            0 | 1 => 0,
+            r => 11 - r,
+        };
+    }
+    let weights = [2, 1].into_iter().cycle();
+    let terms = digits.iter().rev().zip(weights).map(|(d, w)| d * w);
+    (10 - terms.map(|p| p / 10 + p % 10).sum::<u32>() % 10) % 10
+}
+
+fn bill_is_valid(line: &str) -> bool {
+    let d: Vec<u32> = line.bytes().map(|b| u32::from(b) - 48).collect();
+    let mod_11 = d[2] >= 8;
+    let code: Vec<u32> = d.chunks(12).flat_map(|b| b[..11].to_vec()).collect();
+    let rest = [&code[..3], &code[4..]].concat();
+    d.chunks(12).all(|b| bill_dv(&b[..11], mod_11) == b[11]) && bill_dv(&rest, mod_11) == code[3]
+}
+
+/// Builds a valid line from 43 barcode digits, given without the general check digit.
+fn bill(code: &str) -> String {
+    let mut d: Vec<u32> = code.bytes().map(|b| u32::from(b) - 48).collect();
+    let mod_11 = d[2] >= 8;
+    d.insert(3, bill_dv(&d, mod_11));
+    let block = |b: &[u32]| [b, &[bill_dv(b, mod_11)]].concat();
+    let line: Vec<u32> = d.chunks(11).flat_map(block).collect();
+    line.iter().map(u32::to_string).collect()
+}
+
+#[test]
+fn bill_counts_match_brute_force() {
+    let sample = [0, 1, 2, 3, 0, 0, 6, 7, 8, 9, 6]; // worked example of the FEBRABAN layout
+    assert_eq!((bill_dv(&sample, false), bill_dv(&sample, true)), (3, 0));
+    let tail = "0000001234500123456789012345678901234567"; // value 123.45, then free digits
+    for head in ["836", "848"] {
+        let line = bill(&format!("{head}{tail}"));
+        assert!(bill_is_valid(&line));
+        let sets: [&[usize]; 5] = [
+            &[],
+            &[3, 11],
+            &[9, 15, 23],
+            &[5, 11, 18, 30, 47],
+            &[40, 41, 42, 43],
+        ];
+        for at in sets {
+            let erased = erase(&line, at);
+            let t = Template::parse(&erased, conta::LEN, |_| false).unwrap();
+            check(&Conta, &t, &line, at, bill_is_valid);
+        }
+        assert!(conta::describe(&line).contains(&("valor", "123.45".to_string())));
+    }
 }

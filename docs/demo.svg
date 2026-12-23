@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 834 289" width="834" height="289" role="img" aria-label="rasura recuperando um boleto">
+<title>rasura recuperando um boleto</title><rect width="100%" height="100%" rx="10" fill="#0d1117"/><rect x=".5" y=".5" width="833" height="288" rx="10" fill="none" stroke="#30363d"/>
+<g fill="#484f58"><circle cx="22" cy="20" r="5"/><circle cx="40" cy="20" r="5"/><circle cx="58" cy="20" r="5"/></g>
+<g font-family="ui-monospace,SFMono-Regular,Consolas,Menlo,monospace" font-size="14" xml:space="preserve">
+<text x="24" y="58" fill="#e6edf3"><tspan fill="#3fb950">$</tspan> rasura boleto &quot;0019050095 4014481606? 0680935031? 3 ????0000000100&quot; --vencimento 2007-12-31</text>
+<text x="24" y="86" fill="#3fb950">1 resposta(s) possível(is)</text>
+<text x="24" y="107" fill="#e6edf3">00190500954014481606906809350314337370000000100</text>
+<text x="24" y="128" fill="#9da7b3">  banco: 001</text>
+<text x="24" y="149" fill="#9da7b3">  vencimento: 2007-12-31 ou 2032-08-21</text>
+<text x="24" y="170" fill="#9da7b3">  valor: 1.00</text>
+<text x="24" y="191" fill="#9da7b3">  codigo_de_barras: 00193373700000001000500940144816060680935031</text>
+<text x="24" y="212" fill="#9da7b3">posição 21: só pode ser 9</text>
+<text x="24" y="233" fill="#9da7b3">posição 32: só pode ser 4</text>
+<text x="24" y="254" fill="#9da7b3">Os dígitos verificadores conferem, mas isso não prova que o documento existe.</text>
+</g></svg>
