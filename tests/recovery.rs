@@ -283,3 +283,24 @@ fn bill_counts_match_brute_force() {
         assert!(conta::describe(&line).contains(&("valor", "123.45".to_string())));
     }
 }
+
+#[test]
+fn published_examples_hold() {
+    // NF-e taxpayer manual, hashCSRT section: a key in the current layout.
+    let key = "41180678393592000146558900000006041028190697";
+    assert!(key_is_valid(key));
+    assert_eq!(Solver::new(&format(), &key_template(key)).count(0), 1);
+    // FEBRABAN collection layout, version 8, sections 08 and 10: general check digit.
+    let code = "8220000215048200974123220154098290108605940";
+    let digits: Vec<u32> = code.bytes().map(|b| u32::from(b) - 48).collect();
+    assert_eq!((bill_dv(&digits, false), bill_dv(&digits, true)), (1, 0));
+}
+
+#[test]
+fn letters_in_the_cnpj_start_in_july_2026() {
+    let count = |aamm: &str| {
+        let s = format!("35{aamm}12ABC34501DE3555001000000001112345678?");
+        Solver::new(&format(), &key_template(&s)).count(0)
+    };
+    assert_eq!((count("2606"), count("2607")), (0, 1));
+}

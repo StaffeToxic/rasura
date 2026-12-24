@@ -41,6 +41,8 @@ const STATES: &[(u16, &str)] = &[
 const FIRST_MONTH: u16 = 501;
 /// Before layout 2.0 the position of tpEmis belonged to a nine-digit cNF and could be zero.
 const TP_EMIS_SINCE: u16 = 1104;
+/// First month in which the emitter's CNPJ may have letters (Nota Técnica Conjunta 2025.001).
+const LETTERS_SINCE: u16 = 2607;
 
 const CNPJ_W1: [u32; 13] = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2, 0];
 const CNPJ_W2: [u32; 13] = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
@@ -59,6 +61,7 @@ pub struct State {
     c2: u8,
     nonzero: bool, // the current CNPJ base or nNF has a digit other than zero
     legacy: bool,
+    letters: bool, // the month allows letters in the CNPJ, cleared after its base
 }
 
 /// CNPJ base positions accept letters since the alphanumeric CNPJ.
@@ -94,6 +97,7 @@ impl Format for Nfe {
             c2: 0,
             nonzero: false,
             legacy: false,
+            letters: false,
         }
     }
 
@@ -118,6 +122,7 @@ impl Format for Nfe {
                     5 => {
                         let aamm = std::mem::take(&mut s.field);
                         s.legacy = aamm < TP_EMIS_SINCE;
+                        s.letters = aamm >= LETTERS_SINCE;
                         (1..=12).contains(&(aamm % 100))
                             && (FIRST_MONTH..=self.until).contains(&aamm)
                     }
@@ -127,6 +132,9 @@ impl Format for Nfe {
             }
             6..=19 => {
                 let i = pos - CNPJ_AT;
+                if v > 9 && !s.letters {
+                    return None;
+                }
                 let ok = match i {
                     12 => s.nonzero && v == check_digit(s.c1),
                     13 => v == check_digit(s.c2),
@@ -138,6 +146,7 @@ impl Format for Nfe {
                     s.c2 = add(s.c2, v, CNPJ_W2[i]);
                     if i == 12 {
                         s.c1 = 0;
+                        s.letters = false;
                     }
                 } else {
                     s.c2 = 0;

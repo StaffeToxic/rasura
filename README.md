@@ -41,7 +41,7 @@ rasura nfe - < chaves.txt > respostas.jsonl
 ```
 
 No modo `--corrigir`, trocar dígitos parecidos (3 e 8, 1 e 7) custa 1 e qualquer outra troca custa 2.
-O CNPJ alfanumérico é aceito; com `--alfanumerico`, um `?` no CNPJ também pode ser letra.
+O CNPJ alfanumérico é aceito em chaves a partir de julho de 2026; com `--alfanumerico`, um `?` no CNPJ também pode ser letra.
 
 | Saída | Significado |
 |---|---|
@@ -66,6 +66,7 @@ Os testes comparam a contagem com a força bruta, usando um validador escrito à
 > principalmente com `--corrigir`. Confirme na SEFAZ ou no banco antes de usar ou pagar.
 
 - Chaves com emitente pessoa física (CPF) não são tratadas, de propósito.
-- As regras foram escritas a partir de fontes públicas secundárias, não dos manuais oficiais.
+- As regras foram conferidas nos documentos oficiais listados em
+  [`specs/003-official-rules`](specs/003-official-rules/research.md). Não houve teste com lotes de documentos reais.
 
 As decisões e a pesquisa de projetos parecidos estão em [`specs/`](specs/).
