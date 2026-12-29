@@ -11,7 +11,12 @@ Rust puro, sem dependências e sem acesso à rede.
 
 ![rasura recuperando um boleto com seis dígitos ilegíveis a partir do vencimento](docs/demo.svg)
 
+**[Abra no navegador](https://staffetoxic.github.io/rasura/)**, sem instalar nada. A conta é feita no seu aparelho e
+nada do que você digita é enviado.
+
 ## Instalação
+
+Para usar no terminal ou ler arquivos inteiros:
 
 ```sh
 cargo install --git https://github.com/StaffeToxic/rasura
@@ -68,5 +73,17 @@ Os testes comparam a contagem com a força bruta, usando um validador escrito à
 - Chaves com emitente pessoa física (CPF) não são tratadas, de propósito.
 - As regras foram conferidas nos documentos oficiais listados em
   [`specs/003-official-rules`](specs/003-official-rules/research.md). Não houve teste com lotes de documentos reais.
+
+## Página web
+
+A página em [`web/`](web/) usa o mesmo código Rust, compilado para WebAssembly sem dependências. O teste compara a
+resposta dela com a da linha de comando.
+
+```sh
+rustup target add wasm32-unknown-unknown
+web/build.sh && cargo build --release
+node --test web/test.mjs
+python -m http.server --directory _site
+```
 
 As decisões e a pesquisa de projetos parecidos estão em [`specs/`](specs/).
