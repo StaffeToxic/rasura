@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>rasura: recupere dígitos ilegíveis de boletos e notas fiscais</title>
+<meta name="description" content="Boleto rasgado ou nota apagada? Descubra os dígitos que faltam na linha digitável ou na chave de acesso, no seu navegador.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>rasura</h1>
+    <p>O boleto rasgou ou a nota apagou? Digite o que ainda dá para ler e veja quais dígitos estavam ali.</p>
+  </header>
+  <form id="form">
+    <fieldset class="kinds">
+      <legend>Documento</legend>
+      <label><input type="radio" name="kind" value="boleto" checked> Boleto</label>
+      <label><input type="radio" name="kind" value="conta"> Conta de água, luz ou tributo</label>
+      <label><input type="radio" name="kind" value="nfe"> Nota fiscal (chave de acesso)</label>
+    </fieldset>
+    <div class="reading">
+      <label for="reading">O que dá para ler</label>
+      <textarea id="reading" rows="3" required spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="help count"></textarea>
+      <p id="count" class="count"></p>
+      <p id="help">Use <kbd>?</kbd> para cada dígito ilegível e <kbd>[38]</kbd> para "3 ou 8". Espaços e pontos não contam.</p>
+    </div>
+    <fieldset class="known">
+      <legend>O que mais você sabe (opcional)</legend>
+      <label data-for="boleto conta">Valor <input data-option="--valor" inputmode="decimal" placeholder="123,45" autocomplete="off"></label>
+      <label data-for="boleto">Vencimento <input data-option="--vencimento" type="date"></label>
+      <label data-for="nfe">CNPJ de quem emitiu <input data-option="--cnpj" autocomplete="off"></label>
+      <label class="check" data-for="nfe"><input data-option="--alfanumerico" type="checkbox"> O CNPJ pode ter letras</label>
+      <label class="check"><input data-option="--corrigir" data-value="2" type="checkbox"> Posso ter lido algum dígito errado</label>
+    </fieldset>
+    <div class="actions">
+      <button id="submit" disabled>Recuperar dígitos</button>
+      <button id="example" type="button" class="quiet" disabled>Ver um exemplo</button>
+    </div>
+  </form>
+  <section id="result" aria-live="polite"></section>
+  <footer>
+    <p>A conta é feita no seu aparelho: nada do que você digita é enviado. <a href="https://github.com/StaffeToxic/rasura">Código aberto no GitHub</a>, onde também há uma versão para o terminal que lê arquivos inteiros.</p>
+  </footer>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
